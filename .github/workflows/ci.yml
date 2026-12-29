@@ -1,5 +1,11 @@
 name: CI
-on: [push]
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
 
 jobs:
   test:
@@ -11,5 +17,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npx oxlint --deny-warnings src test
       - run: npm run test
+      - run: npm run test:e2e
       - run: npm run build
