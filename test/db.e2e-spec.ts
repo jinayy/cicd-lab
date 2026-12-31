@@ -11,6 +11,7 @@ describe('Database', () => {
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
+      allowPublicKeyRetrieval: process.env.DB_HOST === 'localhost',
     });
 
     const [rows] = await db.query('SELECT 1 + 1 AS result');
