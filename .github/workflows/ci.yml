@@ -1,15 +1,17 @@
 name: CI
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      DB_HOST: localhost
+      DB_USER: cicd_user
+      DB_NAME: cicd_lab
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -19,5 +21,13 @@ jobs:
       - run: npm ci
       - run: npx oxlint --deny-warnings src test
       - run: npm run test
+      - name: Setup MySQL
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          sudo systemctl start mysql.service
+          mysql -uroot -proot -e "CREATE DATABASE cicd_lab; CREATE USER 'cicd_user'@'localhost' IDENTIFIED BY '$DB_PASSWORD'; GRANT ALL PRIVILEGES ON cicd_lab.* TO 'cicd_user'@'localhost';"
       - run: npm run test:e2e
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
       - run: npm run build
