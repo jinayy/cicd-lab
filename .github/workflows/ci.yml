@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DB_HOST: localhost
-      DB_USER: root
+      DB_USER: cicd_user
       DB_NAME: cicd_lab
     steps:
       - uses: actions/checkout@v5
@@ -26,7 +26,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           sudo systemctl start mysql.service
-          mysql -uroot -proot -e "CREATE DATABASE cicd_lab; CREATE USER 'root'@'localhost' IDENTIFIED BY '$DB_PASSWORD'; GRANT ALL PRIVILEGES ON cicd_lab.* TO 'root'@'localhost';"
+          mysql -uroot -proot -e "CREATE DATABASE cicd_lab; CREATE USER 'cicd_user'@'localhost' IDENTIFIED BY '$DB_PASSWORD'; GRANT ALL PRIVILEGES ON cicd_lab.* TO 'cicd_user'@'localhost';"
       - run: npm run test:e2e
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
